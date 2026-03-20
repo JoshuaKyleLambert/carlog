@@ -44,6 +44,36 @@ Run the integration test suite in the development container:
 make docker-test
 ```
 
+## Deploy To Render
+
+This repo includes a Render Blueprint in [render.yaml](/home/josh/carlog/render.yaml) for a free hobby deployment:
+
+- one Docker web service named `carlog`
+- one free Render Postgres database named `carlog-db`
+- generated `SECRET_KEY`
+- `DATABASE_URL` wired from the Render Postgres internal connection string
+- health check path at `/health`
+
+Deploy steps:
+
+1. Push the repo to GitHub.
+2. In Render, connect your GitHub account.
+3. Create a new Blueprint and select this repository.
+4. Review the generated `carlog` web service and `carlog-db` database.
+5. Deploy the Blueprint.
+
+Notes for the free plan:
+
+- free web services spin down after 15 minutes of inactivity
+- free Render Postgres databases expire after 30 days
+- the app runs migrations on startup with `flask db upgrade`
+
+You can also use a Deploy to Render button once the repo is public:
+
+```md
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/JoshuaKyleLambert/carlog)
+```
+
 ## Run Locally Without Docker
 
 1. Create a Python environment.
