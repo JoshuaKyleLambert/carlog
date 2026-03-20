@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}CarLog | Vehicle Maintenance{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Built for real service histories</p>
+    <h1>Track every repair, replacement, and preventive milestone.</h1>
+    <p class="lede">
+      CarLog keeps your vehicles organized with maintenance timelines, parts histories,
+      and major mileage planning in one responsive workspace.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('auth.register') }}" class="button button-primary">Create account</a>
+      <a href="{{ url_for('auth.login') }}" class="button button-secondary">Sign in</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="metric-card">
+      <span>Vehicle profiles</span>
+      <strong>Make, model, year, mileage</strong>
+    </div>
+    <div class="metric-card">
+      <span>Maintenance events</span>
+      <strong>Multiple parts per service</strong>
+    </div>
+    <div class="metric-card">
+      <span>Preventive schedule</span>
+      <strong>Major mileage markers</strong>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Register | CarLog{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="section-heading">
+    <p class="eyebrow">Create account</p>
+    <h1>Start your maintenance history.</h1>
+  </div>
+  <form method="post" class="card form-card">
+    <label>
+      <span>Name</span>
+      <input type="text" name="name" required>
+    </label>
+    <label>
+      <span>Email</span>
+      <input type="email" name="email" required>
+    </label>
+    <label>
+      <span>Password</span>
+      <input type="password" name="password" minlength="8" required>
+    </label>
+    <label>
+      <span>Confirm password</span>
+      <input type="password" name="confirm_password" minlength="8" required>
+    </label>
+    <button type="submit" class="button button-primary">Register</button>
+  </form>
+</section>
+{% endblock %}

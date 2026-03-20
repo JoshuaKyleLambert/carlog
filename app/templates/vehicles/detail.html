@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.nickname }} | CarLog{% endblock %}
+{% block content %}
+<section class="section-heading">
+  <p class="eyebrow">Vehicle detail</p>
+  <h1>{{ vehicle.nickname }}</h1>
+  <p class="lede">{{ vehicle.display_name }}{% if vehicle.trim %} · {{ vehicle.trim }}{% endif %}</p>
+</section>
+
+<section class="vehicle-overview">
+  <div class="card detail-hero">
+    <div class="stats-grid">
+      <div>
+        <span class="label">Mileage</span>
+        <strong>{{ "{:,}".format(vehicle.current_mileage) }} mi</strong>
+      </div>
+      <div>
+        <span class="label">VIN</span>
+        <strong>{{ vehicle.vin or "Not recorded" }}</strong>
+      </div>
+      <div>
+        <span class="label">Plate</span>
+        <strong>{{ vehicle.license_plate or "Not recorded" }}</strong>
+      </div>
+      <div>
+        <span class="label">Schedule items</span>
+        <strong>{{ vehicle.schedule_items|length }}</strong>
+      </div>
+    </div>
+    {% if vehicle.engine or vehicle.drivetrain or vehicle.fuel_type or vehicle.tire_size %}
+      <div class="stats-grid profile-grid">
+        {% if vehicle.engine %}
+          <div>
+            <span class="label">Engine</span>
+            <strong>{{ vehicle.engine }}</strong>
+          </div>
+        {% endif %}
+        {% if vehicle.drivetrain %}
+          <div>
+            <span class="label">Drivetrain</span>
+            <strong>{{ vehicle.drivetrain }}</strong>
+          </div>
+        {% endif %}
+        {% if vehicle.fuel_type %}
+          <div>
+            <span class="label">Fuel</span>
+            <strong>{{ vehicle.fuel_type }}</strong>
+          </div>
+        {% endif %}
+        {% if vehicle.tire_size %}
+          <div>
+            <span class="label">Tire Size</span>
+            <strong>{{ vehicle.tire_size }}</strong>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if vehicle.notes %}
+      <p class="detail-notes">{{ vehicle.notes }}</p>
+    {% endif %}
+    <div class="action-row">
+      <a href="{{ url_for('main.create_maintenance_event', vehicle_id=vehicle.id) }}" class="button button-primary">Log maintenance</a>
+      <a href="{{ url_for('main.create_schedule_item', vehicle_id=vehicle.id) }}" class="button button-secondary">Plan milestone</a>
+      <a href="{{ url_for('main.edit_vehicle', vehicle_id=vehicle.id) }}" class="button button-secondary">Edit vehicle</a>
+      <form method="post" action="{{ url_for('main.delete_vehicle', vehicle_id=vehicle.id) }}">
+        <button type="submit" class="button button-danger">Delete vehicle</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="two-column">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <p class="eyebrow">Maintenance history</p>
+          <h2>Events</h2>
+        </div>
+      </div>
+      <div class="stack-list">
+        {% if vehicle.maintenance_events %}
+          {% for event in vehicle.maintenance_events %}
+            <article class="service-card">
+              <header>
+                <div>
+                  <strong>{{ event.title }}</strong>
+                  <p>{{ event.service_date.strftime("%b %d, %Y") }} · {{ "{:,}".format(event.mileage) }} mi</p>
+                </div>
+                <div class="card-tools">
+                  <span class="badge">${{ "%.2f"|format(event.total_cost) }}</span>
+                  <a href="{{ url_for('main.edit_maintenance_event', event_id=event.id) }}" class="button button-ghost compact-button">Edit</a>
+                  <form method="post" action="{{ url_for('main.delete_maintenance_event', event_id=event.id) }}">
+                    <button type="submit" class="button button-danger compact-button">Delete</button>
+                  </form>
+                </div>
+              </header>
+              <p>{{ event.description }}</p>
+              {% if event.shop_name %}
+                <p class="muted">Performed by: {{ event.shop_name }}</p>
+              {% endif %}
+              {% if event.parts %}
+                <div class="parts-list">
+                  {% for part in event.parts %}
+                    <div class="part-row">
+                      <div>
+                        <strong>{{ part.name }}</strong>
+                        <span class="part-meta">
+                          {% if part.manufacturer %}{{ part.manufacturer }} · {% endif %}
+                          {% if part.part_number %}#{{ part.part_number }} · {% endif %}
+                          Qty {{ part.quantity }} · ${{ "%.2f"|format(part.cost or 0) }}
+                        </span>
+                        {% if part.mileage_at_replacement is not none %}
+                          <p class="muted">Installed at {{ "{:,}".format(part.mileage_at_replacement) }} mi</p>
+                        {% endif %}
+                        {% if part.notes %}
+                          <p class="muted">Part note: {{ part.notes }}</p>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        {% else %}
+          <p class="empty-state">No maintenance events yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <p class="eyebrow">Preventive maintenance</p>
+          <h2>Mileage schedule</h2>
+        </div>
+      </div>
+      <div class="stack-list">
+        {% if vehicle.schedule_items %}
+          {% for item in vehicle.schedule_items %}
+            <article class="schedule-card">
+              <header>
+                <strong>{{ item.title }}</strong>
+                <div class="card-tools">
+                  <span class="badge badge-{{ item.priority }}">
+                    {% if item.is_due %}Due now{% else %}{{ "{:,}".format(item.target_mileage) }} mi{% endif %}
+                  </span>
+                  <a href="{{ url_for('main.edit_schedule_item', item_id=item.id) }}" class="button button-ghost compact-button">Edit</a>
+                  <form method="post" action="{{ url_for('main.delete_schedule_item', item_id=item.id) }}">
+                    <button type="submit" class="button button-danger compact-button">Delete</button>
+                  </form>
+                </div>
+              </header>
+              <p>{{ item.description }}</p>
+              {% if item.planned_parts %}
+                <p class="muted">Planned parts: {{ item.planned_parts }}</p>
+              {% endif %}
+              {% if item.interval_miles %}
+                <p class="muted">Recurring interval: {{ "{:,}".format(item.interval_miles) }} miles</p>
+              {% endif %}
+              <p class="muted">
+                {% if item.is_due %}
+                  This service is due now based on current vehicle mileage.
+                {% else %}
+                  {{ "{:,}".format(item.mileage_delta) }} miles remain until this milestone.
+                {% endif %}
+              </p>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p class="empty-state">No planned milestones yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

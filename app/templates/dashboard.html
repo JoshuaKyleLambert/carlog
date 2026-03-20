@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CarLog{% endblock %}
+{% block content %}
+<section class="section-heading">
+  <p class="eyebrow">Dashboard</p>
+  <h1>{{ current_user.name }}'s garage</h1>
+  <p class="lede">Monitor active vehicles, service history, and the next major jobs coming up.</p>
+</section>
+
+<section class="dashboard-grid">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <p class="eyebrow">Vehicles</p>
+        <h2>Your fleet</h2>
+      </div>
+      <a href="{{ url_for('main.create_vehicle') }}" class="button button-primary">Add vehicle</a>
+    </div>
+    <div class="stack-list">
+      {% if vehicles %}
+        {% for vehicle in vehicles %}
+          <a href="{{ url_for('main.vehicle_detail', vehicle_id=vehicle.id) }}" class="vehicle-row">
+            <div>
+              <strong>{{ vehicle.nickname }}</strong>
+              <p>{{ vehicle.display_name }}{% if vehicle.trim %} · {{ vehicle.trim }}{% endif %}</p>
+            </div>
+            <div class="vehicle-stats">
+              <span>{{ "{:,}".format(vehicle.current_mileage) }} mi</span>
+              <small>{{ vehicle.upcoming_schedule_count }} due soon</small>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No vehicles yet. Add one to start tracking maintenance.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <p class="eyebrow">Preventive maintenance</p>
+        <h2>Due soon</h2>
+      </div>
+    </div>
+    <div class="stack-list">
+      {% if due_items %}
+        {% for item in due_items %}
+          <div class="schedule-row">
+            <div>
+              <strong>{{ item.title }}</strong>
+              <p>
+                {{ item.vehicle.nickname }} · Target {{ "{:,}".format(item.target_mileage) }} mi
+                · {% if item.is_due %}Due now{% else %}{{ "{:,}".format(item.mileage_delta) }} mi remaining{% endif %}
+              </p>
+            </div>
+            <span class="badge badge-{{ item.priority }}">
+              {% if item.is_due %}Due now{% else %}{{ "{:,}".format(item.mileage_delta) }} mi left{% endif %}
+            </span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No upcoming schedule items. Add preventive milestones from a vehicle page.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

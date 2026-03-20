@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% if item and item.id %}
+  {% set page_title = "Edit Milestone" %}
+{% else %}
+  {% set page_title = "Plan Maintenance" %}
+{% endif %}
+{% block title %}{{ page_title }} | CarLog{% endblock %}
+{% block content %}
+<section class="section-heading">
+  <p class="eyebrow">Preventive maintenance</p>
+  <h1>{{ page_title }} for {{ vehicle.nickname }}</h1>
+  <p class="lede">Map major service intervals so upcoming work is visible before it becomes urgent.</p>
+</section>
+
+<form method="post" class="card form-card form-grid">
+  <label class="full-span">
+    <span>Quick-start preset</span>
+    <select name="preset" data-schedule-preset>
+      <option value="">Custom milestone</option>
+      <option value="oil-service">Oil service</option>
+      <option value="brake-fluid">Brake fluid service</option>
+      <option value="cooling-system">Cooling system service</option>
+      <option value="transmission-service">Transmission service</option>
+      <option value="spark-plugs">Spark plug interval</option>
+      <option value="major-service">Major mileage service</option>
+    </select>
+  </label>
+  <label>
+    <span>Milestone title</span>
+    <input type="text" name="title" placeholder="90k major service" value="{{ request.form.get('title', item.title if item and item.title else '') }}" required data-schedule-title>
+  </label>
+  <label>
+    <span>Target mileage</span>
+    <input type="number" name="target_mileage" min="0" value="{{ request.form.get('target_mileage', item.target_mileage if item and item.target_mileage is not none else vehicle.current_mileage + 5000) }}" required>
+  </label>
+  <label>
+    <span>Recurring interval</span>
+    <input type="number" name="interval_miles" min="0" placeholder="Optional" value="{{ request.form.get('interval_miles', item.interval_miles if item and item.interval_miles is not none else '') }}" data-schedule-interval>
+  </label>
+  <label>
+    <span>Priority</span>
+    {% set selected_priority = request.form.get('priority', item.priority if item and item.priority else 'routine') %}
+    <select name="priority" data-schedule-priority>
+      <option value="routine" {% if selected_priority == 'routine' %}selected{% endif %}>Routine</option>
+      <option value="recommended" {% if selected_priority == 'recommended' %}selected{% endif %}>Recommended</option>
+      <option value="urgent" {% if selected_priority == 'urgent' %}selected{% endif %}>Urgent</option>
+    </select>
+  </label>
+  <label class="full-span">
+    <span>Description</span>
+    <textarea name="description" rows="4" placeholder="Inspection and maintenance scope for this mileage marker." required data-schedule-description>{{ request.form.get('description', item.description if item and item.description else '') }}</textarea>
+  </label>
+  <label class="full-span">
+    <span>Planned parts</span>
+    <textarea name="planned_parts" rows="3" placeholder="Belts, filters, fluids, spark plugs, pads, gaskets, or kits expected for this service." data-schedule-parts>{{ request.form.get('planned_parts', item.planned_parts if item and item.planned_parts else '') }}</textarea>
+  </label>
+  <div class="inline-actions full-span">
+    <button type="submit" class="button button-primary">
+      {% if item and item.id %}Save changes{% else %}Save schedule item{% endif %}
+    </button>
+    <a href="{{ url_for('main.vehicle_detail', vehicle_id=vehicle.id) }}" class="button button-secondary">Cancel</a>
+  </div>
+</form>
+
+<script type="application/json" id="schedule-presets">
+  {
+    "oil-service": {
+      "title": "Oil service",
+      "interval": "5000",
+      "priority": "routine",
+      "description": "Change engine oil and filter, inspect leaks, check fluid levels, inspect tire wear, and review the underside for seepage or loose hardware.",
+      "parts": "Engine oil, oil filter, drain plug washer"
+    },
+    "brake-fluid": {
+      "title": "Brake fluid service",
+      "interval": "30000",
+      "priority": "recommended",
+      "description": "Flush brake fluid, inspect lines and hoses, inspect pad thickness, rotor condition, slide pins, and parking brake operation.",
+      "parts": "Brake fluid, bleeder caps, brake cleaner"
+    },
+    "cooling-system": {
+      "title": "Cooling system service",
+      "interval": "50000",
+      "priority": "recommended",
+      "description": "Drain and refill coolant, inspect hoses, clamps, thermostat housing, water pump area, radiator condition, and fan operation.",
+      "parts": "Coolant, upper and lower hoses, thermostat, clamps"
+    },
+    "transmission-service": {
+      "title": "Transmission service",
+      "interval": "60000",
+      "priority": "recommended",
+      "description": "Service transmission fluid and filter where applicable, inspect pan or case seepage, inspect mounts, and check driveline operation under load.",
+      "parts": "Transmission fluid, transmission filter, pan gasket"
+    },
+    "spark-plugs": {
+      "title": "Spark plug interval",
+      "interval": "100000",
+      "priority": "recommended",
+      "description": "Replace spark plugs, inspect coil boots, inspect ignition connectors, and evaluate misfire history or fuel trim concerns before reassembly.",
+      "parts": "Spark plugs, coil boots, dielectric grease"
+    },
+    "major-service": {
+      "title": "Major mileage service",
+      "interval": "30000",
+      "priority": "urgent",
+      "description": "Perform a full mileage-based inspection with fluids, filters, ignition, belt condition, brake wear, suspension play, and leak checks tailored to the vehicle.",
+      "parts": "Engine air filter, cabin filter, spark plugs, fluid service kit, accessory belt"
+    }
+  }
+</script>
+{% endblock %}

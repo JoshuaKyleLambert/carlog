@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+instance/
+carlog.db
+work/agent-tasks/*/__pycache__/

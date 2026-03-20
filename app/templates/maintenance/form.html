@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% if event and event.id %}
+  {% set page_title = "Edit Maintenance" %}
+{% else %}
+  {% set page_title = "Log Maintenance" %}
+{% endif %}
+{% block title %}{{ page_title }} | CarLog{% endblock %}
+{% block content %}
+<section class="section-heading">
+  <p class="eyebrow">Maintenance event</p>
+  <h1>{{ page_title }} for {{ vehicle.nickname }}</h1>
+  <p class="lede">Capture the work performed and any parts replaced in the same record.</p>
+</section>
+
+<form method="post" class="card form-card">
+  <div class="form-grid">
+    <label>
+      <span>Service title</span>
+      <input type="text" name="title" placeholder="Front brake overhaul" value="{{ request.form.get('title', event.title if event and event.title else '') }}" required>
+    </label>
+    <label>
+      <span>Service date</span>
+      <input type="date" name="service_date" value="{{ request.form.get('service_date', (event.service_date if event and event.service_date else today).isoformat()) }}" required>
+    </label>
+    <label>
+      <span>Mileage</span>
+      <input type="number" name="mileage" min="0" value="{{ request.form.get('mileage', event.mileage if event and event.mileage is not none else vehicle.current_mileage) }}" required>
+    </label>
+    <label>
+      <span>Labor cost</span>
+      <input type="number" name="labor_cost" min="0" step="0.01" value="{{ request.form.get('labor_cost', event.labor_cost if event and event.labor_cost is not none else '0.00') }}">
+    </label>
+    <label class="full-span">
+      <span>Shop or technician</span>
+      <input type="text" name="shop_name" placeholder="Self performed or shop name" value="{{ request.form.get('shop_name', event.shop_name if event and event.shop_name else '') }}">
+    </label>
+    <label class="full-span">
+      <span>Description</span>
+      <textarea name="description" rows="5" placeholder="What was inspected, replaced, adjusted, or diagnosed?" required>{{ request.form.get('description', event.description if event and event.description else '') }}</textarea>
+    </label>
+  </div>
+
+  <section class="subsection">
+    <div class="card-header">
+      <div>
+        <p class="eyebrow">Replaced parts</p>
+        <h2>Parts used</h2>
+      </div>
+      <button type="button" class="button button-secondary" data-add-part>Add part row</button>
+    </div>
+    <div id="parts-collection" class="parts-editor">
+      {% for part in part_rows %}
+        <div class="part-editor-row" data-part-row>
+          <label>
+            <span>Part name</span>
+            <input type="text" name="part_name[]" placeholder="Brake rotor" value="{{ part.name if part else '' }}">
+          </label>
+          <label>
+            <span>Manufacturer</span>
+            <input type="text" name="part_manufacturer[]" placeholder="Brembo" value="{{ part.manufacturer if part and part.manufacturer else '' }}">
+          </label>
+          <label>
+            <span>Part number</span>
+            <input type="text" name="part_number[]" placeholder="09.A123.11" value="{{ part.part_number if part and part.part_number else '' }}">
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input type="number" name="part_quantity[]" min="1" value="{{ part.quantity if part and part.quantity else 1 }}">
+          </label>
+          <label>
+            <span>Cost</span>
+            <input type="number" name="part_cost[]" min="0" step="0.01" value="{{ part.cost if part and part.cost is not none else '0.00' }}">
+          </label>
+          <label>
+            <span>Mileage</span>
+            <input type="number" name="part_mileage[]" min="0" value="{{ part.mileage_at_replacement if part and part.mileage_at_replacement is not none else (event.mileage if event and event.mileage is not none else vehicle.current_mileage) }}">
+          </label>
+          <label class="full-span">
+            <span>Part notes</span>
+            <textarea name="part_notes[]" rows="2" placeholder="Vendor, warranty, torque notes, fluid spec, or condition observations.">{{ part.notes if part and part.notes else '' }}</textarea>
+          </label>
+          <button type="button" class="button button-ghost remove-part" data-remove-part>Remove</button>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="inline-actions">
+    <button type="submit" class="button button-primary">
+      {% if event and event.id %}Save changes{% else %}Save maintenance event{% endif %}
+    </button>
+    <a href="{{ url_for('main.vehicle_detail', vehicle_id=vehicle.id) }}" class="button button-secondary">Cancel</a>
+  </div>
+</form>
+
+<template id="part-row-template">
+  <div class="part-editor-row" data-part-row>
+    <label>
+      <span>Part name</span>
+      <input type="text" name="part_name[]" placeholder="Filter element">
+    </label>
+    <label>
+      <span>Manufacturer</span>
+      <input type="text" name="part_manufacturer[]" placeholder="Mann">
+    </label>
+    <label>
+      <span>Part number</span>
+      <input type="text" name="part_number[]" placeholder="HU 816 X">
+    </label>
+    <label>
+      <span>Quantity</span>
+      <input type="number" name="part_quantity[]" min="1" value="1">
+    </label>
+    <label>
+      <span>Cost</span>
+      <input type="number" name="part_cost[]" min="0" step="0.01" value="0.00">
+    </label>
+    <label>
+      <span>Mileage</span>
+      <input type="number" name="part_mileage[]" min="0" value="{{ event.mileage if event and event.mileage is not none else vehicle.current_mileage }}">
+    </label>
+    <label class="full-span">
+      <span>Part notes</span>
+      <textarea name="part_notes[]" rows="2"></textarea>
+    </label>
+    <button type="button" class="button button-ghost remove-part" data-remove-part>Remove</button>
+  </div>
+</template>
+{% endblock %}

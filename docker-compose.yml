@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: carlog
+      POSTGRES_USER: carlog
+      POSTGRES_PASSWORD: carlog
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carlog -d carlog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: dev-secret-key
+      DATABASE_URL: postgresql+psycopg://carlog:carlog@db:5432/carlog
+
+  dev:
+    build: .
+    command: ./scripts/start-dev.sh
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5001:5000"
+    environment:
+      SECRET_KEY: dev-secret-key
+      DATABASE_URL: postgresql+psycopg://carlog:carlog@db:5432/carlog
+      FLASK_ENV: development
+    volumes:
+      - .:/app
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres-data:
